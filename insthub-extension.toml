@@ -1,0 +1,32 @@
+# What this folder adds to insthub, in the format of insthub's docs/design.md#the-manifest.
+# insthub does not read manifests yet (planned): until it does, this file is a description, and
+# tests/test_simulator_and_device.py checks that it still fits the code.
+
+[extension]
+id = "scopes"                     # = scopes.bus.Scope.extension, which every scope device announces
+title = "Oscilloscopes (Rigol DHO800/900, Siglent SDS1000X-E)"
+version = "0.3"
+api = 1
+
+[devices.rigol]
+driver = "scopes.bus:Scope"
+doc = "Rigol DHO800/DHO900 over LAN (raw socket 5555); put its address in resource"
+model = "rigol_dho800"
+resource = "TCPIP0::192.0.2.1::5555::SOCKET"   # not VXI-11 (::INSTR): see scopes/drivers/rigol_dho800.py
+reconnect_interval = 10
+
+[devices.siglent]
+driver = "scopes.bus:Scope"
+doc = "Siglent SDS1000X-E over LAN (raw socket 5025). It takes ONE LAN client: keep EasyScopeX closed"
+model = "siglent_sds1000xe"
+resource = "TCPIP0::192.0.2.2::5025::SOCKET"
+
+[devices.scope-sim]
+driver = "scopes.bus:Scope"
+doc = "a simulated oscilloscope, no hardware needed (family rigol or siglent)"
+model = "simulated"
+family = "rigol"
+
+[ui.scope]                        # an app: started as <python> -m scopes_gui ...
+title = "Oscilloscope"
+run = ["-m", "scopes_gui", "--address", "{address}", "--name", "{device}"]

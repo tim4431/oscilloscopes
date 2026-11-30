@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scopes"
+version = "0.3.0"
+description = "Drivers for the lab's oscilloscopes (Rigol DHO800/900, Siglent SDS1000X-E), served on insthub, and one window for all of them"
+requires-python = ">=3.11"
+# insthub from its repository, the newest commit of main; ./setup.sh puts the checkout in ../insthub in its place.
+dependencies = [
+    "insthub @ git+https://github.com/tim4431/insthub",
+    "pyvisa>=1.14",
+    "pyvisa-py>=0.7",
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+# The window (python -m scopes_gui). A server needs none of it.
+gui = ["insthub[gui] @ git+https://github.com/tim4431/insthub", "pyqtgraph>=0.13", "PyQt6>=6.5"]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["scopes*", "scopes_gui*"]

@@ -1,0 +1,37 @@
+# The oscilloscopes on insthub.   .venv/bin/insthub serve instruments.toml
+# Restart the server after editing.
+
+[server]
+name = "scopes"
+# tcp = "0.0.0.0:8766"     # also reachable from other computers (no authentication!)
+
+[devices.siglent]
+driver = "scopes.bus:Scope"
+model = "siglent_sds1000xe"
+# Raw socket: ~2 ms per query (VXI-11 was 5-25x slower on this scope).
+# The scope accepts only ONE LAN client: keep EasyScopeX and the old HTTP server closed while this runs.
+resource = "TCPIP0::10.108.57.17::5025::SOCKET"
+description = "Siglent SDS1104X-E, 4 ch, 100 MHz"
+lazy = true
+
+[devices.rigol]
+driver = "scopes.bus:Scope"
+model = "rigol_dho800"
+# Raw socket (port 5555) since 2026-11-25: with VXI-11, pyvisa-py leaves the timeout to the scope,
+# and a silent DHO814 blocked the server's Rigol thread for minutes; a socket times out on our side.
+# Measured that day: as fast per query as VXI-11, faster for traces (51 vs 95 ms) and screenshots.
+# Back to VXI-11: resource = "TCPIP0::10.108.57.31::INSTR"
+resource = "TCPIP0::10.108.57.31::5555::SOCKET"
+description = "Rigol DHO814, 4 ch, 100 MHz, 12-bit"
+# After a lost link, wait before opening a new one: on 2026-11-25 the DHO814 stopped answering
+# new VXI-11 links for 30 s to minutes when links were closed and reopened in quick succession.
+reconnect_interval = 10
+lazy = true
+# Use it through this server only, like the Siglent: its links seem to share one reply buffer.
+
+# Any other SCPI instrument, with the generic driver (identify / scpi_query / scpi_write only):
+# [devices.psu]
+# driver = "scopes.bus:Scope"
+# model = "scpi"
+# resource = "TCPIP0::10.108.57.40::5025::SOCKET"
+# lazy = true               # connect on first use instead of at start
